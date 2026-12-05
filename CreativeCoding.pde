@@ -1,7 +1,7 @@
-ChessGame currentGame;
+ChessGame currentGame; // game being displayed
 
-String [] lines;
-int gameNumber;
+String [] lines; // every row of the csv file, row 0 is the header
+int gameNumber; // which game is being shown
 
 PImage boardImage, morningBoard, afternoonBoard, eveningBoard;
 
@@ -9,7 +9,7 @@ PImage whitePawn, whiteKnight, whiteRook, whiteBishop, whiteKing, whiteQueen, wh
 
 PImage blackPawn, blackKnight, blackRook, blackBishop, blackKing, blackQueen, blackKingCheckmate;
 
-PImage checkmated, winner, timeout, resigned;
+PImage checkmated, winner, timeout, resigned, abandoned, draw;
 
 
 // Chess pieces source: Cburnett chess set, by Colin M. L. Burnett
@@ -71,11 +71,13 @@ void loadPieces() {
   winner = loadImage("Winner.png");
   timeout = loadImage("Timeout.png");
   resigned = loadImage("Resigned.png");
+  abandoned = loadImage("Abandoned.png");
+  draw = loadImage("Draw.png");
 }
 
 void boardUpdate() {
-  String [] tokens = split(lines[gameNumber], ",");
-  randomSeed(gameNumber);
+  String [] tokens = split(lines[gameNumber], ","); // splits the row into columns: [1] colour, [4] result, [7] time of day, [8] move count
+  randomSeed(gameNumber); // every game is randomly generated, but the same for different runs 
   currentGame = new ChessGame(tokens[7], tokens[1], int(tokens[8]), tokens[4]);
 
 
