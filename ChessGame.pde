@@ -3,15 +3,19 @@ class ChessGame {
   String playerColour; // whether i played black or white
   int moveCount; // number of moves
   String result; // how the game ended
+  int myRating; // my rating at the time of the game
+  int opponentRating; // my opponent's rating at the time of the game
 
   PImage[] pieces; // image of each piece
-  String[] squares; // the square where each piece is located 
+  String[] squares; // the square where each piece is located
 
-  ChessGame(String gameTime, String colour, int moves, String gameResult) {
+  ChessGame(String gameTime, String colour, int moves, String gameResult, int rating1, int rating2) {
     time = gameTime;
     playerColour = colour;
     moveCount = moves;
     result = gameResult;
+    myRating = rating1;
+    opponentRating = rating2;
 
     generatePieces();
   }
@@ -73,7 +77,7 @@ class ChessGame {
       temp[i] = pieces[i]; // copy over only slots that hold a piece
     }
 
-    pieces = temp; // point the pieces array to the new smaller array 
+    pieces = temp; // point the pieces array to the new smaller array
 
     String[] tempSquares = new String[count]; // the same for the squares array
 
@@ -88,7 +92,7 @@ class ChessGame {
 
     String countSquare = "a1"; // this is where the gameNumber is displayed, pieces do not generate here so its never covered
     if (playerColour.equals("black")) {
-      countSquare = "h8"; // the board flips for black, so a1 becomes h8 
+      countSquare = "h8"; // the board flips for black, so a1 becomes h8
     }
 
     if (square.equals("e1") || square.equals("e8") || square.equals(countSquare)) { // squares that have to stay empty: the kings and the square where the gameNumber is displayed
@@ -96,7 +100,7 @@ class ChessGame {
     }
 
     for (int i = 0; i < count; i++) {
-      if (squares[i].equals(square)) { // if array squares at value i is equal to square, so "e4".equals("e4") 
+      if (squares[i].equals(square)) { // if array squares at value i is equal to square, so "e4".equals("e4")
         return true; // square is occupied
       }
     }
@@ -106,24 +110,25 @@ class ChessGame {
 
   void drawPiece(String square, PImage piece, int offsetX, int offsetY, int w, int h) { // piece drawing but also the small icons next to the kings, which is why there are so many parameters
     int col = square.charAt(0) - 'a'; // turns the letter of the square into a number, so "e4" becomes 4 (0 indexed)
-    int row = 8 - Character.getNumericValue(square.charAt(1)); // takes the number from "e4" and then takes that away from 8, rank 8 is the top row (0) and rank 1 the bottom (7), because the screen counts down from the top 
+    int row = 8 - Character.getNumericValue(square.charAt(1)); // takes the number from "e4" and then takes that away from 8, rank 8 is the top row (0) and rank 1 the bottom (7), because the screen counts down from the top
 
     if (playerColour.equals("black")) { // flips the board for black, so a1 becomes h8 and e4 becomes d5
       col = 7 - col;
       row = 7 - row;
     }
 
-    float x = col * 50; // each square is 50 pixels 
+    float x = col * 50; // each square is 50 pixels
     float y = row * 50;
 
-    image(piece, x + offsetX, y + offsetY, w, h); 
+    image(piece, x + offsetX, y + offsetY, w, h);
   }
 
   void display() {
-    for (int i = 0; i < pieces.length; i++) { 
-      drawPiece(squares[i], pieces[i], 0, 0, 50, 50); // draws each piece 
+    for (int i = 0; i < pieces.length; i++) {
+      drawPiece(squares[i], pieces[i], 0, 0, 50, 50); // draws each piece
     }
     gameResult(); // draws the kings and the small icons next to them
+    drawRatingBar(); // draws the rating bar on the right
   }
 
   int pieceValue(PImage piece) { // returns the material value of a piece
@@ -154,7 +159,7 @@ class ChessGame {
     drawPiece("e1", whiteCheckmated ? whiteKingCheckmate : whiteKing, 0, 0, 50, 50); // different image for the kings checkmated or not checkmated
     drawPiece("e8", blackCheckmated ? blackKingCheckmate : blackKing, 0, 0, 50, 50);
 
-    boolean whiteLost = // every way white can lose 
+    boolean whiteLost = // every way white can lose
       (result.equals("checkmated") && playerColour.equals("white")) ||
       (result.equals("resigned") && playerColour.equals("white")) ||
       (result.equals("timeout") && playerColour.equals("white")) ||
@@ -203,5 +208,35 @@ class ChessGame {
       drawPiece("e1", draw, 35, -5, 20, 20);
       drawPiece("e8", draw, 35, -5, 20, 20);
     }
+  }
+  void drawRatingBar() {
+    pushStyle(); // save the drawing settings, so changing them for the bar doesn't affect anything else
+
+    // my share of both ratings combined, as a height in pixels (the bar is 400 high)
+    float myHeight = 400.0 * myRating / (myRating + opponentRating);
+
+    // each side's segment is the colour they played
+    color myColour = playerColour.equals("white") ? color(255) : color(40);
+    color opponentColour = playerColour.equals("white") ? color(40) : color(255);
+
+    stroke(0); // thin outline so the white segment shows up on the white background
+
+    fill(opponentColour);
+    rect(400, 0, 40, 400 - myHeight); // opponent on top
+
+    fill(myColour);
+    rect(400, 400 - myHeight, 40, myHeight); // me on the bottom, like the board
+
+    stroke(128);
+    line(400, 200, 440, 200); // middle line = equal ratings
+
+    int diff = myRating - opponentRating; // rating difference (me minus opponent), shown at the bottom of the bar
+    String diffText = diff > 0 ? "+" + diff : str(diff); // add a + for positive numbers; negatives already have a minus
+    fill(opponentColour); // the opposite colour to my segment, so the text can be read
+    textSize(12); // smaller than the game number so four characters fit in the 40-pixel strip
+    textAlign(CENTER);
+    text(diffText, 420, 392); // 420 is the middle of the strip
+
+    popStyle(); // put the drawing settings back
   }
 }

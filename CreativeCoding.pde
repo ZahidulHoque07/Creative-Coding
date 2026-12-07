@@ -18,7 +18,7 @@ PImage checkmated, winner, timeout, resigned, abandoned, draw;
 
 void setup() {
   background(255);
-  size(400, 400);
+  size(440, 400);
   noStroke();
   lines = loadStrings("Chess.csv");
   textSize(20);
@@ -78,7 +78,7 @@ void loadPieces() {
 void boardUpdate() {
   String [] tokens = split(lines[gameNumber], ","); // splits the row into columns: [1] colour, [4] result, [7] time of day, [8] move count
   randomSeed(gameNumber); // every game is randomly generated, but the same for different runs 
-  currentGame = new ChessGame(tokens[7], tokens[1], int(tokens[8]), tokens[4]);
+  currentGame = new ChessGame(tokens[7], tokens[1], int(tokens[8]), tokens[4], int(tokens[2]), int(tokens[3])); 
 
 
   if (currentGame.time.equals("Morning")) {
